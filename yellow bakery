@@ -1,0 +1,660 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yellow Bakery 🐤</title>
+<style>
+:root{--yellow:#ffdf55;--cream:#fff9df;--brown:#65451d;--gold:#b77900}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#fffdf5;color:#49371f}
+header{background:var(--yellow);text-align:center;padding:22px 12px}
+header h1{margin:0;font-size:29px}
+header p{margin:7px 0}
+nav{display:flex;gap:7px;overflow-x:auto;padding:10px;background:#fff1ad}
+button{border:0;border-radius:9px;padding:11px 13px;background:var(--brown);color:white;font-weight:bold;cursor:pointer}
+nav button{white-space:nowrap;background:white;color:var(--brown)}
+nav button.active{background:var(--brown);color:white}
+main{max-width:950px;margin:auto;padding:14px}
+section{margin-bottom:22px}
+.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.item,.panel{background:white;border:1px solid #f0dfa0;border-radius:13px;padding:13px;margin-bottom:10px}
+.item h3{font-size:16px;min-height:35px}
+.price{margin:10px 0;font-weight:bold;color:var(--gold)}
+.sale{color:#bd501e;font-size:18px}
+.old{color:#888;font-weight:normal}
+input,textarea,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #dfd0a1;border-radius:9px;font-size:15px;background:white}
+label{font-size:14px;font-weight:bold}
+.item button,.full{width:100%;margin:4px 0}
+.notice{padding:13px;border-radius:10px;background:#fff2b7;line-height:1.7;margin:12px 0}
+.small{font-size:12px;color:#75674d}
+footer{text-align:center;padding:22px;background:#fff1ad}
+.total{font-size:21px;font-weight:bold}
+.badge{display:inline-block;padding:5px 8px;border-radius:8px;background:#fff0ad;margin:3px 0}
+hr{border:0;border-top:1px solid #eee0b0}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+<h1>🐤 Yellow Bakery 🍰</h1>
+<p>Fresh, Sweet & Full of Happiness!</p>
+<p>Seasonal • Non-Seasonal • Snack • Drink</p>
+</header>
+
+<nav>
+<button class="active" data-page="home">Beranda</button>
+<button data-page="cakes">Seasonal Cakes</button>
+<button data-page="snacks">Seasonal Snack & Drink</button>
+<button data-page="food">Non-Seasonal Food</button>
+<button data-page="bakery">Non-Seasonal Cakes</button>
+<button data-page="promo">Promo</button>
+<button data-page="cart">Keranjang</button>
+<button data-page="lookup">Riwayat Pesanan</button>
+<button data-page="admin">Admin</button>
+</nav>
+
+<main>
+<section id="home">
+<div class="panel">
+<h2>Selamat datang di Yellow Bakery! 💛</h2>
+<p>Pilih produk favoritmu dan pesan dengan mudah.</p>
+<input id="search" placeholder="Cari produk..." oninput="renderProducts()">
+<div class="grid" id="featured"></div>
+</div>
+<div class="notice">
+<b>Cara memesan</b><br>
+1. Pilih produk dan jumlah tray.<br>
+2. Tambahkan ke keranjang.<br>
+3. Isi data pesanan dan pilih layanan.<br>
+4. Pilih pembayaran QRIS.<br>
+5. Simpan kode pesanan untuk mengecek status.
+</div>
+</section>
+
+<section id="cakes" class="hidden">
+<h2>🎂 Seasonal Cakes</h2>
+<div class="notice">
+Harga normal: <del>195P</del><br>
+<strong>Harga jual normal: 195P per tray.</strong><br>
+Produk di halaman ini bukan produk promo.
+</div>
+<label>Pilih edisi</label>
+<select id="cakeSeason" onchange="renderProducts()">
+<option>Winter</option>
+<option>Halloween</option>
+<option>Valentine</option>
+<option>New Year</option>
+</select>
+<div class="grid" id="cakeList"></div>
+</section>
+
+<section id="snacks" class="hidden">
+<h2>🥤 Seasonal Snack & Drink</h2>
+<label>Pilih edisi</label>
+<select id="snackSeason" onchange="renderProducts()">
+<option>Winter</option>
+<option>Halloween</option>
+<option>Valentine</option>
+</select>
+<div class="grid" id="snackList"></div>
+</section>
+
+<section id="food" class="hidden">
+<h2>🍱 Non-Seasonal Food</h2>
+<p>Harga 150P per item/tray.</p>
+<div class="grid" id="foodList"></div>
+</section>
+
+<section id="bakery" class="hidden">
+<h2>🧁 Non-Seasonal Cakes & Bakery</h2>
+<p>Harga 150P per item/tray.</p>
+<div class="grid" id="bakeryList"></div>
+</section>
+
+<section id="promo" class="hidden">
+<h2>🎉 Promo Yellow Bakery</h2>
+<div class="notice">
+<b>SEASONAL CAKES PROMO</b><br>
+Harga normal: <del>195P</del><br>
+<span class="sale"><b>Harga promo: 180P per tray!</b></span><br>
+Khusus pesanan promo, layanan hanya Akses kulkas.
+</div>
+<label>Pilih edisi promo</label>
+<select id="promoSeason" onchange="renderProducts()">
+<option>Winter</option>
+<option>Halloween</option>
+<option>Valentine</option>
+<option>New Year</option>
+</select>
+<div class="grid" id="promoList"></div>
+<hr>
+<h3>🚚 Informasi Jasa</h3>
+<div class="panel">
+<p>Jaskut lantai ke kulkas: 100P.</p>
+<p>Jaskut kulkas ke kulkas: 130P.</p>
+<p>Jasun: 130P/tray.</p>
+</div>
+</section>
+
+<section id="cart" class="hidden">
+<h2>🛒 Keranjang</h2>
+<div id="cartItems"></div>
+<p class="total" id="cartTotal">Total: 0P</p>
+<button class="full" onclick="checkout()">Lanjut Checkout</button>
+</section>
+
+<section id="checkout" class="hidden">
+<h2>📝 Data Pesanan</h2>
+<div id="checkoutSummary" class="notice"></div>
+<form id="orderForm">
+<label>Nama TikTok *</label>
+<input id="tiktok" required placeholder="@username TikTok">
+
+<label>Username Roblox *</label>
+<input id="roblox" required placeholder="Username Roblox">
+
+<label>Noted / Catatan</label>
+<textarea id="notes" rows="3" placeholder="Catatan pesanan (opsional)"></textarea>
+
+<label>Pilihan layanan *</label>
+<select id="service" required>
+<option value="Susun">Susun</option>
+<option value="Akses kulkas">Akses kulkas</option>
+</select>
+
+<label>Pilihan pembayaran *</label>
+<select id="payment" required>
+<option value="QRIS">QRIS</option>
+</select>
+
+<div class="notice">
+<b>Pembayaran QRIS</b><br>
+Silakan konfirmasi pembayaran melalui chat pribadi dengan admin. Bukti pembayaran tidak perlu diunggah di website.
+</div>
+
+<p class="total" id="checkoutTotal">Total: 0P</p>
+<button class="full" type="submit">Oke, Buat Pesanan</button>
+<button class="full" type="button" onclick="showPage('cart')">Kembali ke Keranjang</button>
+</form>
+</section>
+
+<section id="confirmation" class="hidden">
+<div class="panel">
+<h2>🎉 Pesanan Berhasil Dibuat!</h2>
+<p>Ini kode pesanan kamu. Simpan kode ini untuk mengecek riwayat.</p>
+<div class="notice">
+<div class="small">KODE PESANAN</div>
+<h2 id="newOrderCode"></h2>
+<button onclick="copyOrderCode()">Salin Kode Pesanan</button>
+</div>
+<div id="confirmationDetails"></div>
+<button class="full" onclick="showPage('lookup')">Cek Riwayat Pesanan</button>
+<button class="full" onclick="showPage('home')">Kembali ke Beranda</button>
+</div>
+</section>
+
+<section id="lookup" class="hidden">
+<h2>🔎 Riwayat Pesanan</h2>
+<p>Masukkan kode pesanan untuk mengecek status dan jumlah tray.</p>
+<input id="lookupCode" placeholder="Contoh: YB-ABC123">
+<button class="full" onclick="lookupOrder()">Cek Pesanan</button>
+<div id="lookupResult"></div>
+</section>
+
+<section id="admin" class="hidden">
+<h2>🔐 Panel Admin</h2>
+<div id="adminLogin">
+<div class="notice">Panel demo ini belum memiliki autentikasi aman.</div>
+<label>PIN demo</label>
+<input id="adminPin" type="password" placeholder="Masukkan PIN">
+<button onclick="loginAdmin()">Masuk Admin</button>
+</div>
+<div id="adminPanel" class="hidden">
+<button onclick="logoutAdmin()">Keluar Admin</button>
+<div class="notice">
+Admin dapat mengubah status dan jumlah tray yang selesai dibuat. Perubahan pada versi ini hanya tersimpan di browser yang sama.
+</div>
+<div id="ordersAdmin"></div>
+</div>
+</section>
+</main>
+
+<footer>
+<b>🐤 Yellow Bakery</b>
+<p>Thank you for ordering with us! 💛</p>
+</footer>
+
+<script>
+const products=[];
+
+function addGroup(category,season,names,price){
+ names.forEach(name=>{
+  products.push({
+   id:category+"-"+season+"-"+name,
+   name,category,season,price
+  });
+ });
+}
+
+// SEASONAL CAKES: harga normal 195P
+addGroup("cake","Winter",[
+"Cookies jahe","Cookies holiday","Iced cookies holiday",
+"Holiday pudding","Cupcake snow","Winter cake","Yule",
+"Lessbund","Fudge","Brownies Tree","Panceke rusa",
+"Mince","Festival pops"
+],195);
+
+addGroup("cake","Halloween",[
+"Halloween roll","Halloween cupcake","Ghost cokkies",
+"Spoky pops","Pumpikin macaron","Burger meat",
+"Burger viggie","Pumkin princes","Tombese brownis",
+"Witch hat cokkies"
+],195);
+
+addGroup("cake","Valentine",[
+"Envolope cokkies","Cake heart","Lovely jam cokkies",
+"Hreat cupcake","Heart pizza","Hreat cokkies","Lovely pops",
+"Lovely bacon and egg","Heart macaron","Valentine roll",
+"Stoberi sriwil"
+],195);
+
+addGroup("cake","New Year",["New Year Cake"],195);
+
+// SALINAN PRODUK KHUSUS PROMO: 180P
+products.filter(p=>p.category==="cake").slice().forEach(p=>{
+ products.push({
+  ...p,
+  id:"promo-"+p.id,
+  category:"promo",
+  price:180,
+  normalPrice:195
+ });
+});
+
+// SEASONAL SNACK & DRINK
+addGroup("snack","Winter",[
+"Popcorn Mint","Ice Cream Mint","Boba Permint",
+"Permint Mocha","Permint Hot Chocolates",
+"Permint Gingerbread","Gingerbread Latte"
+],100);
+addGroup("snack","Winter",["Kalender"],150);
+
+addGroup("snack","Halloween",[
+"Orange Cotton Candy","Pumpkin Spice Hot Chocolate",
+"Spooky Vanilla","Witches Brew","Apple Cider",
+"Pumpkin Boba","Kettle Corn","Pumpkin Spice Latte"
+],100);
+
+addGroup("snack","Valentine",[
+"Cherry Popcorn","Cherry Popcorn Bucket",
+"Valentine Sweet Drink"
+],100);
+
+// NON-SEASONAL FOOD
+addGroup("food","Non-Seasonal",[
+"Pork chops","Salmon","Lobster","Steak","Meatloaf",
+"Lasagna","Sushi roll","Braised ham","Turkey",
+"Kimchi grilled","Beef stew","Spaghetti and meatballs",
+"Spaghetti pomodoro","Pot of curry","Rice pudding",
+"Bunny chow","Baklava","Vada pav","Empanadas",
+"Jiaozi dumpling","BBQ ribs","Meat skewers",
+"Veggie skewers","Dango","Tacos"
+],150);
+
+// NON-SEASONAL CAKES & BAKERY
+addGroup("bakery","Non-Seasonal",[
+"Birthday cake","Strawberry cake","Cake","Carrot cake",
+"Cheesecake","Birthday cupcake","Red velvet cupcake",
+"Chocolate cupcake","Blueberry muffins","Fruit cake",
+"Mixed berry pie","Apple pie","Pumpkin pie",
+"Rhubarb crumble pie","Pecan pie"
+],150);
+
+let cart=[];
+let orders=[];
+
+try{cart=JSON.parse(localStorage.getItem("yb_cart")||"[]")}catch(e){}
+try{orders=JSON.parse(localStorage.getItem("yb_orders")||"[]")}catch(e){}
+
+function save(){
+ localStorage.setItem("yb_cart",JSON.stringify(cart));
+ localStorage.setItem("yb_orders",JSON.stringify(orders));
+}
+
+function escapeHTML(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function isPromo(p){
+ return p.category==="promo";
+}
+
+function card(p){
+ const promo=isPromo(p);
+ const priceHTML=promo
+  ? '<div class="price"><del class="old">195P</del><br><span class="sale">180P PROMO</span></div>'
+  : '<div class="price">'+p.price+'P</div>';
+
+ return `<div class="item">
+ <h3>${escapeHTML(p.name)}</h3>
+ <div class="badge">${escapeHTML(p.season)}</div>
+ ${priceHTML}
+ <label>Jumlah tray</label>
+ <input type="number" min="1" step="1" value="1"
+ id="qty-${encodeURIComponent(p.id)}">
+ <button onclick="addCart('${encodeURIComponent(p.id)}')">Tambah ke Keranjang</button>
+ </div>`;
+}
+
+function renderProducts(){
+ const cakeSeason=document.getElementById("cakeSeason").value;
+ const snackSeason=document.getElementById("snackSeason").value;
+ const promoSeason=document.getElementById("promoSeason").value;
+ const q=(document.getElementById("search").value||"").toLowerCase();
+
+ const filtered=products.filter(p=>p.name.toLowerCase().includes(q));
+
+ document.getElementById("featured").innerHTML=
+  filtered.filter(p=>p.category!=="promo").slice(0,6).map(card).join("");
+
+ document.getElementById("cakeList").innerHTML=
+  filtered.filter(p=>p.category==="cake"&&p.season===cakeSeason).map(card).join("");
+
+ document.getElementById("snackList").innerHTML=
+  filtered.filter(p=>p.category==="snack"&&p.season===snackSeason).map(card).join("");
+
+ document.getElementById("foodList").innerHTML=
+  filtered.filter(p=>p.category==="food").map(card).join("");
+
+ document.getElementById("bakeryList").innerHTML=
+  filtered.filter(p=>p.category==="bakery").map(card).join("");
+
+ document.getElementById("promoList").innerHTML=
+  filtered.filter(p=>p.category==="promo"&&p.season===promoSeason).map(card).join("");
+}
+
+function isPromoCart(){
+ return cart.length>0&&cart.every(p=>p.category==="promo");
+}
+
+function addCart(encoded){
+ const id=decodeURIComponent(encoded);
+ const p=products.find(x=>x.id===id);
+ if(!p)return;
+
+ const qty=Number(document.getElementById("qty-"+encoded)?.value||1);
+ if(!Number.isInteger(qty)||qty<1){
+  alert("Jumlah tray harus minimal 1.");
+  return;
+ }
+
+ const promo=isPromo(p);
+
+ if(cart.length&&cart.some(x=>isPromo(x)!==promo)){
+  alert("Pesanan normal dan promo harus dibuat secara terpisah.");
+  return;
+ }
+
+ const existing=cart.find(x=>x.id===id);
+ if(existing)existing.qty+=qty;
+ else cart.push({...p,qty});
+
+ save();
+ renderCart();
+ showPage("cart");
+}
+
+function total(){
+ return cart.reduce((sum,p)=>sum+p.price*p.qty,0);
+}
+
+function trayTotal(items){
+ return items.reduce((sum,p)=>sum+p.qty,0);
+}
+
+function renderCart(){
+ const el=document.getElementById("cartItems");
+
+ if(!cart.length){
+  el.innerHTML="<p>Keranjang masih kosong.</p>";
+ }else{
+  el.innerHTML=cart.map((p,i)=>`
+  <div class="panel">
+   <b>${escapeHTML(p.name)}</b>
+   ${isPromo(p)?'<p class="sale">Harga promo</p>':''}
+   <p>Harga per tray: ${p.price}P</p>
+   <p>Jumlah tray: ${p.qty}</p>
+   <p>Subtotal: <b>${p.price*p.qty}P</b></p>
+   <button onclick="changeQty(${i},-1)">−</button>
+   <button onclick="changeQty(${i},1)">+</button>
+   <button onclick="removeItem(${i})">Hapus</button>
+  </div>`).join("");
+ }
+
+ document.getElementById("cartTotal").textContent="Total: "+total()+"P";
+}
+
+function changeQty(i,n){
+ if(!cart[i])return;
+ cart[i].qty+=n;
+ if(cart[i].qty<=0)cart.splice(i,1);
+ save();
+ renderCart();
+}
+
+function removeItem(i){
+ cart.splice(i,1);
+ save();
+ renderCart();
+}
+
+function showPage(page){
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ const section=document.getElementById(page);
+ if(section)section.classList.remove("hidden");
+
+ document.querySelectorAll("nav button").forEach(b=>{
+  b.classList.toggle("active",b.dataset.page===page);
+ });
+
+ if(page==="cart")renderCart();
+
+ if(page==="admin"&&sessionStorage.getItem("yb_admin")==="yes"){
+  document.getElementById("adminLogin").classList.add("hidden");
+  document.getElementById("adminPanel").classList.remove("hidden");
+  renderAdmin();
+ }
+
+ window.scrollTo(0,0);
+}
+
+document.querySelectorAll("nav button").forEach(b=>{
+ b.onclick=()=>showPage(b.dataset.page);
+});
+
+function checkout(){
+ if(!cart.length){
+  alert("Keranjang masih kosong.");
+  return;
+ }
+
+ const promo=isPromoCart();
+ const service=document.getElementById("service");
+
+ service.innerHTML=promo
+  ? '<option value="Akses kulkas">Akses kulkas</option>'
+  : '<option value="Susun">Susun</option><option value="Akses kulkas">Akses kulkas</option>';
+
+ document.getElementById("checkoutSummary").innerHTML=
+  "<b>"+(promo?"PESANAN PROMO":"PESANAN NORMAL")+"</b><br>"+
+  "Jumlah tray: "+trayTotal(cart)+"<br>"+
+  "Total harga: "+total()+"P<br>"+
+  (promo?"Layanan promo hanya Akses kulkas.":"Pilih Susun atau Akses kulkas.");
+
+ document.getElementById("checkoutTotal").textContent="Total: "+total()+"P";
+ showPage("checkout");
+}
+
+document.getElementById("orderForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ if(!cart.length){
+  alert("Keranjang kosong.");
+  showPage("cart");
+  return;
+ }
+
+ const promo=isPromoCart();
+ const service=document.getElementById("service").value;
+
+ if(promo&&service!=="Akses kulkas"){
+  alert("Pesanan promo hanya boleh menggunakan Akses kulkas.");
+  return;
+ }
+
+ const code="YB-"+Math.random().toString(36).slice(2,8).toUpperCase();
+
+ const order={
+  code,
+  tiktok:document.getElementById("tiktok").value.trim(),
+  roblox:document.getElementById("roblox").value.trim(),
+  notes:document.getElementById("notes").value.trim(),
+  service,
+  payment:"QRIS",
+  promo,
+  items:cart.map(p=>({...p,done:0})),
+  total:total(),
+  status:"Menunggu konfirmasi admin",
+  paid:false,
+  created:new Date().toLocaleString("id-ID")
+ };
+
+ orders.push(order);
+ cart=[];
+ save();
+ renderCart();
+ this.reset();
+
+ document.getElementById("newOrderCode").textContent=code;
+ document.getElementById("confirmationDetails").innerHTML=
+  "<p>Nama TikTok: "+escapeHTML(order.tiktok)+"</p>"+
+  "<p>Username Roblox: "+escapeHTML(order.roblox)+"</p>"+
+  "<p>Layanan: "+escapeHTML(order.service)+"</p>"+
+  "<p>Pembayaran: QRIS</p>"+
+  "<p>Total tray: "+trayTotal(order.items)+"</p>"+
+  "<p>Total harga: "+order.total+"P</p>"+
+  "<p>Kirim bukti pembayaran melalui chat pribadi kepada admin.</p>";
+
+ showPage("confirmation");
+});
+
+function copyOrderCode(){
+ const code=document.getElementById("newOrderCode").textContent;
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(code).then(
+   ()=>alert("Kode pesanan berhasil disalin."),
+   ()=>prompt("Salin kode pesanan ini:",code)
+  );
+ }else{
+  prompt("Salin kode pesanan ini:",code);
+ }
+}
+
+function lookupOrder(){
+ const code=document.getElementById("lookupCode").value.trim().toUpperCase();
+ const o=orders.find(x=>x.code===code);
+ const el=document.getElementById("lookupResult");
+
+ if(!o){
+  el.innerHTML="<div class='panel'>Pesanan tidak ditemukan di penyimpanan browser ini.</div>";
+  return;
+ }
+
+ const done=o.items.reduce((s,p)=>s+(Number(p.done)||0),0);
+ const qty=trayTotal(o.items);
+ const remaining=Math.max(0,qty-done);
+
+ el.innerHTML=`<div class="panel">
+ <h3>Pesanan ${escapeHTML(o.code)}</h3>
+ <p>Status: <b>${escapeHTML(o.status)}</b></p>
+ <p>Nama TikTok: ${escapeHTML(o.tiktok)}</p>
+ <p>Username Roblox: ${escapeHTML(o.roblox)}</p>
+ <p>Catatan: ${escapeHTML(o.notes||"-")}</p>
+ <p>Jenis pesanan: ${o.promo?"Promo":"Normal"}</p>
+ <p>Layanan: ${escapeHTML(o.service)}</p>
+ <p>Pembayaran: ${escapeHTML(o.payment)}</p>
+ <p>Status pembayaran: ${o.paid?"Sudah dikonfirmasi":"Belum dikonfirmasi"}</p>
+ <hr>
+ <p>Total tray: <b>${qty}</b></p>
+ <p>Tray sudah dibuat: <b>${done}</b></p>
+ <p>Tray belum dibuat: <b>${remaining}</b></p>
+ <p>Total pembayaran: <b>${o.total}P</b></p>
+ <h3>Rincian produk</h3>
+ ${o.items.map(p=>`
+ <div class="panel">
+ <b>${escapeHTML(p.name)}</b>
+ <p>Jumlah: ${p.qty} tray</p>
+ <p>Harga per tray: ${p.price}P</p>
+ <p>Subtotal: ${p.price*p.qty}P</p>
+ <p>Selesai: ${Number(p.done)||0} tray</p>
+ <p>Belum selesai: ${Math.max(0,p.qty-(Number(p.done)||0))} tray</p>
+ </div>`).join("")}
+ </div>`;
+}
+
+function loginAdmin(){
+ if(document.getElementById("adminPin").value==="1234"){
+  sessionStorage.setItem("yb_admin","yes");
+  document.getElementById("adminLogin").classList.add("hidden");
+  document.getElementById("adminPanel").classList.remove("hidden");
+  renderAdmin();
+ }else{
+  alert("PIN salah.");
+ }
+}
+
+function logoutAdmin(){
+ sessionStorage.removeItem("yb_admin");
+ document.getElementById("adminLogin").classList.remove("hidden");
+ document.getElementById("adminPanel").classList.add("hidden");
+}
+
+function renderAdmin(){
+ const el=document.getElementById("ordersAdmin");
+
+ if(!orders.length){
+  el.innerHTML="<p>Belum ada pesanan.</p>";
+  return;
+ }
+
+ el.innerHTML=orders.map((o,oi)=>`
+ <div class="panel">
+ <h3>${escapeHTML(o.code)}</h3>
+ <p>${escapeHTML(o.tiktok)} • ${escapeHTML(o.roblox)}</p>
+ <p>${o.promo?"PROMO 180P":"NORMAL 195P"}</p>
+ <p>Total: ${o.total}P | ${escapeHTML(o.created)}</p>
+ <p>Layanan: ${escapeHTML(o.service)}</p>
+
+ <label>Status pesanan</label>
+ <select id="status-${oi}">
+ ${[
+ "Menunggu konfirmasi admin",
+ "Menunggu pembayaran",
+ "Pembayaran dikonfirmasi",
+ "Sedang dibuat",
+ "Selesai",
+ "Dibatalkan"
+ ].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}
+ </select>
+
+ <label>Konfirmasi pembayaran</label>
+ <select id="paid-${oi}">
+ <option value="no" ${!o.paid?"selected":""}>Belum dikonfirmasi</option>
+ <option value="yes" ${o.paid?"selected":""}>Sudah dikonfirmasi</option>
+ </select>
+
+ <h4>Jumlah 
