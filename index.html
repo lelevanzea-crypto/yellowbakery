@@ -658,3 +658,55 @@ function renderAdmin(){
  </select>
 
  <h4>Jumlah 
+ tray selesai</h4>
+ ${o.items.map((p,pi)=>`
+ <div class="panel">
+  <b>${escapeHTML(p.name)}</b>
+  <p>Total pesanan: ${p.qty} tray</p>
+  <label>Jumlah tray selesai dibuat</label>
+  <input type="number" min="0" max="${p.qty}" step="1"
+   id="done-${oi}-${pi}" value="${Number(p.done)||0}">
+ </div>`).join("")}
+
+ <button class="full" onclick="saveAdminOrder(${oi})">
+  Simpan Perubahan Pesanan
+ </button>
+ </div>`).join("");
+}
+
+function saveAdminOrder(oi){
+ const o=orders[oi];
+ if(!o)return;
+
+ for(let pi=0;pi<o.items.length;pi++){
+  const input=document.getElementById("done-"+oi+"-"+pi);
+  const qty=Number(input.value);
+
+  if(!Number.isInteger(qty)||qty<0||qty>o.items[pi].qty){
+   alert("Jumlah tray selesai harus antara 0 dan jumlah pesanan.");
+   return;
+  }
+
+  o.items[pi].done=qty;
+ }
+
+ o.status=document.getElementById("status-"+oi).value;
+ o.paid=document.getElementById("paid-"+oi).value==="yes";
+
+ const done=o.items.reduce((s,p)=>s+p.done,0);
+ const qty=trayTotal(o.items);
+
+ if(done===qty)o.status="Selesai";
+ else if(done>0)o.status="Sedang dibuat";
+
+ save();
+ renderAdmin();
+ alert("Perubahan pesanan berhasil disimpan di browser ini.");
+}
+
+renderProducts();
+renderCart();
+</script>
+</body>
+</html>
+
