@@ -623,9 +623,11 @@ function logoutAdmin(){
  document.getElementById("adminPanel").classList.add("hidden");
 }
 
-function renderAdmin(){
- const el=document.getElementById("ordersAdmin");
+ function renderAdmin(){
+ const orders = JSON.parse(localStorage.getItem("yb_orders") || "[]");
+ const el = document.getElementById("ordersAdmin");
 
+  
  if(!orders.length){
   el.innerHTML="<p>Belum ada pesanan.</p>";
   return;
