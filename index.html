@@ -706,6 +706,23 @@ function saveAdminOrder(oi){
 
 renderProducts();
 renderCart();
+
+ function loginAdmin() {
+  const pin = document.getElementById("adminPin").value;
+
+  if (pin === "147258") {
+    document.getElementById("adminLogin").classList.add("hidden");
+    document.getElementById("adminPanel").classList.remove("hidden");
+  } else {
+    alert("PIN salah!");
+  }
+}
+
+function logoutAdmin() {
+  document.getElementById("adminPanel").classList.add("hidden");
+  document.getElementById("adminLogin").classList.remove("hidden");
+  document.getElementById("adminPin").value = "";
+                           }
 </script>
 </body>
 </html>
